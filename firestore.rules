@@ -3,10 +3,8 @@ rules_version = '2';
 // ---------------------------------------------------------------------------
 // Reglas de seguridad de Firestore para Momentos365.
 //
-// IMPORTANTE: este proyecto de Firebase (admin-ventas-691ef) también lo usa la
-// app "admin-ventas". Antes de publicar estas reglas, asegúrate de que esa app
-// también inicie sesión con Firebase Authentication y de que sus usuarios
-// tengan perfil en usuarios_admin; si no, dejará de poder leer y guardar.
+// Publicadas el 31-oct-2026. La app "admin-ventas" ya no se usa: como no
+// inicia sesión, desde ese día ya no puede leer ni guardar (es lo esperado).
 // Las colecciones que no aparecen aquí quedan BLOQUEADAS.
 //
 // Cómo publicarlas: Firebase Console → Firestore Database → Reglas → pegar
