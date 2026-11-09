@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { obtenerMomento } from '../recuerdos';
 import { cancionPorId } from '../musica';
+import { urlWhatsApp, registrarPedidoWeb } from '../whatsapp';
 
 const WHATSAPP = '51916098803';
 const SITIO = 'https://momentos365.com';
@@ -498,13 +499,23 @@ export default function AlbumRecuerdo({ codigo }) {
     else { a.pause(); setSonando(false); }
   };
 
-  const waPedido = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hola Momentos 365, quiero uno de estos álbumes con QR 💛')}`;
+  // Cada botón manda un mensaje distinto (con el código del álbum) y queda
+  // anotado en Admin → Pedidos web, para saber de dónde vino el cliente.
+  const cod = String(codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  const waPedido = urlWhatsApp(`Hola Momentos 365, vi el álbum ${cod} y quiero uno de estos álbumes con QR 💛`, WHATSAPP);
+  const waAyuda = urlWhatsApp(
+    estado === 'libre'
+      ? `Hola Momentos 365, escaneé mi código ${cod} y dice que se está preparando. ¿Me ayudan? 🙏`
+      : `Hola Momentos 365, mi código ${cod} no abre el álbum. ¿Me ayudan? 🙏`,
+    WHATSAPP
+  );
+  const anotar = (tipo) => () => registrarPedidoWeb({ tipo, codigo: cod, origen: 'album-qr' });
 
   const Marca = () => (
     <div className="m365-marca">
       <img src="/images/logo.png" alt="Momentos 365" />
       <a className="sitio" href={SITIO} target="_blank" rel="noopener noreferrer">momentos365.com</a>
-      <a className="m365-btn" href={waPedido} target="_blank" rel="noopener noreferrer">Pedir el mío</a>
+      <a className="m365-btn" href={waPedido} onClick={anotar('album')} target="_blank" rel="noopener noreferrer">Pedir el mío</a>
     </div>
   );
 
@@ -550,7 +561,7 @@ export default function AlbumRecuerdo({ codigo }) {
                 ? 'Vuelve a escanear en un ratito: estamos cargando las fotos y la canción.'
                 : 'Revisa que el código esté bien escrito o escríbenos y lo vemos al toque.'}
             </p>
-            <a className="m365-btn" href={waPedido} target="_blank" rel="noopener noreferrer">Escribirnos</a>
+            <a className="m365-btn" href={waAyuda} onClick={anotar('album-error')} target="_blank" rel="noopener noreferrer">Escribirnos</a>
           </div>
           <Marca />
         </div>

@@ -17,7 +17,7 @@ export const WHATSAPP_NUMERO = '51916098803';
 export const urlWhatsApp = (texto, numero = WHATSAPP_NUMERO) =>
   `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 
-const registrar = async ({ tipo, items = [], total = 0 }) => {
+const registrar = async ({ tipo, items = [], total = 0, codigo = '', origen = '' }) => {
   const [{ addDoc, collection, serverTimestamp }, { db }] = await Promise.all([
     import('firebase/firestore'),
     import('./firebase'),
@@ -31,7 +31,8 @@ const registrar = async ({ tipo, items = [], total = 0 }) => {
       cantidad: Number(i.cantidad ?? i.qty) || 1,
     })),
     total: Number(total) || 0,
-    origen: detectarOrigen(),
+    origen: String(origen || detectarOrigen()).slice(0, 40),
+    ...(codigo ? { codigo: String(codigo).slice(0, 12) } : {}),
     pagina: `${window.location.pathname}${window.location.search}`.slice(0, 200),
     estado: 'nuevo',
     creadoEn: serverTimestamp(),
@@ -42,6 +43,7 @@ const registrar = async ({ tipo, items = [], total = 0 }) => {
  * Abre WhatsApp con `texto`. Si se pasa `registro` ({ tipo, items, total }),
  * también lo guarda en pedidos_web.
  * tipo: 'pedido' (carrito) | 'consulta' (botón flotante) | 'paquete' (paquetes grupales)
+ *       'album' ("Pedir el mío" en un álbum QR) | 'album-error' ("Escribirnos" si el QR no abre)
  */
 export const abrirWhatsApp = (texto, registro) => {
   // Primero se abre la ventana (si se espera a Firebase, el navegador la bloquea).
@@ -49,4 +51,9 @@ export const abrirWhatsApp = (texto, registro) => {
   if (registro) {
     registrar(registro).catch((e) => console.warn('[pedidos_web] no se pudo registrar:', e?.code || e));
   }
+};
+
+/** Solo guarda el registro (para enlaces <a href> que ya abren WhatsApp solos). */
+export const registrarPedidoWeb = (registro) => {
+  registrar(registro).catch((e) => console.warn('[pedidos_web] no se pudo registrar:', e?.code || e));
 };

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { MessageCircle, ShoppingCart, HelpCircle, Users, Trash2, Globe } from 'lucide-react';
+import { MessageCircle, ShoppingCart, HelpCircle, Users, Trash2, Globe, Heart, AlertTriangle } from 'lucide-react';
 import { subscribePedidosWeb, actualizarPedidoWeb, eliminarPedidoWeb } from '../../adminFirebase';
 import { useAhora } from './origenes';
 
@@ -17,6 +17,8 @@ const TIPOS = {
   pedido:   { label: 'Pedido (carrito)', icon: ShoppingCart },
   consulta: { label: 'Consulta',         icon: HelpCircle },
   paquete:  { label: 'Paquete grupal',   icon: Users },
+  album:         { label: 'Vio un álbum QR y quiere uno', icon: Heart },
+  'album-error': { label: 'Su álbum QR no abre',          icon: AlertTriangle },
 };
 
 const aFecha = (ts) => (ts?.toDate ? ts.toDate() : ts ? new Date(ts) : null);
@@ -151,6 +153,7 @@ export default function AdminPedidosWeb() {
                 <span className="text-white text-sm font-medium">{tipo.label}</span>
                 <span className={`px-2 py-0.5 rounded-full text-xs border ${ESTILO[estado]}`}>{ETIQUETA[estado] || estado}</span>
                 <span className="px-2 py-0.5 rounded-full text-xs bg-gray-700 text-gray-300 capitalize">{p.origen || 'directo'}</span>
+                {p.codigo && <span className="px-2 py-0.5 rounded-full text-xs bg-pink-500/20 text-pink-300 border border-pink-500/30 font-mono">Álbum {p.codigo}</span>}
                 <span className="ml-auto text-gray-500 text-xs">{formatFecha(p.creadoEn)}</span>
               </div>
               {p.items?.length > 0 && (

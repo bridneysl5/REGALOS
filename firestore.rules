@@ -73,8 +73,9 @@ service cloud.firestore {
     // Cualquier visitante puede CREAR un registro con forma controlada;
     // solo el equipo puede verlos, cambiarlos o borrarlos.
     match /pedidos_web/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['tipo', 'items', 'total', 'origen', 'pagina', 'estado', 'creadoEn'])
-        && request.resource.data.tipo in ['pedido', 'consulta', 'paquete']
+      allow create: if request.resource.data.keys().hasOnly(['tipo', 'items', 'total', 'origen', 'pagina', 'estado', 'creadoEn', 'codigo'])
+        && request.resource.data.tipo in ['pedido', 'consulta', 'paquete', 'album', 'album-error']
+        && (!('codigo' in request.resource.data) || (request.resource.data.codigo is string && request.resource.data.codigo.size() <= 12))
         && request.resource.data.estado == 'nuevo'
         && request.resource.data.creadoEn == request.time
         && request.resource.data.items is list && request.resource.data.items.size() <= 40
