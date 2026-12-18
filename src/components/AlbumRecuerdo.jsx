@@ -4,6 +4,9 @@
 // Mantiene presionada la maceta, brota la flor y cuando florece aparecen sus
 // fotos con la canción. Abajo, discreta, la marca Momentos 365 con el botón
 // para pedir el suyo.
+//
+// Temáticas: flores (maceta), hotwheels (carro) y graduacion (infantil: se
+// pinta un arcoíris, el birrete sale volando y llueve confeti de colores).
 // ---------------------------------------------------------------------------
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -33,6 +36,32 @@ const semillas = Array.from({ length: 30 }, (_, i) => {
 });
 
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// --- graduación infantil: arcoíris que se pinta, birrete y diploma ----------
+const ARCOIRIS = ['#FF6B9A', '#FFA94D', '#FFD43B', '#69DB7C', '#74C0FC', '#B197FC'];
+const radioArco = (i) => 140 - i * 13;
+const arco = (r) => `M${-r},30 A${r},${r} 0 0 1 ${r},30`;
+// [x, y, avance en que aparece, color]
+const ESTRELLAS_GRAD = [
+  [-140, -112, 0.12, '#FFD43B'], [142, -116, 0.3, '#FF6B9A'], [-150, -42, 0.5, '#B197FC'],
+  [150, -48, 0.68, '#69DB7C'], [0, -130, 0.86, '#FFA94D'],
+];
+const estrellaPath = (r) => Array.from({ length: 10 }, (_, i) => {
+  const a = (i * Math.PI) / 5 - Math.PI / 2;
+  const rr = i % 2 ? r * 0.48 : r;
+  return `${i ? 'L' : 'M'}${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`;
+}).join(' ') + ' Z';
+const ESTRELLA = estrellaPath(11);
+
+const Nube = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <ellipse cx="0" cy="17" rx="38" ry="5" fill="rgba(255,107,154,.16)" />
+    <circle cx="-19" cy="3" r="15" fill="#fff" />
+    <circle cx="1" cy="-7" r="19" fill="#fff" />
+    <circle cx="21" cy="3" r="14" fill="#fff" />
+    <rect x="-34" y="2" width="68" height="14" rx="7" fill="#fff" />
+  </g>
+);
 
 const ESTILOS = `
 .m365-momento{
@@ -127,18 +156,54 @@ const ESTILOS_HW = `
 
 const ESTILOS_GRAD = `
 .m365-momento{
-  --noche:#040B1A; --superficie:#0A1628; --sol:#C9A227; --sol-claro:#E8C96A;
-  --ambar:#1B8CA8; --crema:#EEF3FF; --crema-60:rgba(220,230,255,.65);
-  --crema-30:rgba(200,220,255,.28);
+  --noche:#FFF8EC; --superficie:#FFFFFF; --sol:#FF5C8A; --sol-claro:#FFC93C;
+  --ambar:#FFA94D; --crema:#4A3350; --crema-60:rgba(74,51,80,.66);
+  --crema-30:rgba(74,51,80,.2);
+  --display:"Fredoka","Baloo 2",system-ui,sans-serif;
+  --texto:"Fredoka",system-ui,sans-serif;
+  font-weight:400;
   background:
-    radial-gradient(120% 80% at 50% -10%, #0D1F44 0%, rgba(13,31,68,0) 60%),
-    radial-gradient(90% 60% at 90% 110%, #0A1F38 0%, rgba(10,31,56,0) 70%),
-    radial-gradient(60% 40% at 10% 40%, #071428 0%, rgba(7,20,40,0) 80%),
+    radial-gradient(90% 55% at 50% -8%, #FFE1EC 0%, rgba(255,225,236,0) 70%),
+    radial-gradient(70% 45% at 0% 100%, #FFF0C2 0%, rgba(255,240,194,0) 72%),
+    radial-gradient(70% 45% at 100% 92%, #DBF6E4 0%, rgba(219,246,228,0) 72%),
     var(--noche);
 }
-.m365-reproductor{background:rgba(4,11,26,.95)}
-.m365-visor{border-color:rgba(201,162,39,.3)}
-.m365-punto[aria-current="true"]{background:var(--sol);border-color:var(--sol)}
+.m365-eyebrow{color:#FF8A3D;font-weight:600;letter-spacing:.18em}
+.m365-para{font-style:normal;font-weight:600;color:var(--sol)}
+.m365-maceta{width:min(360px,90vw)}
+.m365-maceta svg{height:min(40vh,330px)}
+.m365-gorro{transform-box:fill-box;transform-origin:50% 50%}
+.m365-lanzar .m365-gorro{animation:m365-gorro .75s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes m365-gorro{
+  0%{transform:translateY(0) rotate(0)}
+  45%{transform:translateY(-80px) rotate(-170deg)}
+  100%{transform:translateY(-170px) rotate(-340deg) scale(.6);opacity:0}
+}
+.m365-medidor{height:12px;width:min(240px,62vw);background:#fff;border:2px solid #FFD6E3}
+.m365-medidor i{background:linear-gradient(90deg,#FF6B9A,#FFA94D,#FFD43B,#69DB7C,#74C0FC,#B197FC)}
+.m365-instruccion{font-size:16px;letter-spacing:.01em;text-transform:none;font-weight:500}
+.m365-instruccion.lista{color:var(--sol);font-weight:600}
+.m365-btn{border:2px solid var(--sol);color:var(--sol);background:#fff;font-weight:600;letter-spacing:.06em}
+.m365-btn:hover{background:var(--sol);color:#fff;border-color:var(--sol)}
+.m365-titulo{font-weight:700;color:var(--crema)}
+.m365-titulo em{font-style:normal;color:var(--sol)}
+.m365-visor{background:#fff;border:0;border-radius:28px;padding:12px 12px 46px;
+  box-shadow:0 0 0 6px #FFE1EC,0 22px 44px -22px rgba(255,92,138,.55)}
+.m365-lienzo{inset:12px;bottom:46px;border-radius:20px;background:#FFF3F7}
+.m365-pie{left:20px;right:20px;bottom:13px;font-size:13px;letter-spacing:.04em;text-transform:none;font-weight:500}
+.m365-pie b{font-weight:600}
+.m365-flecha{border:2px solid #FFD0DE;background:#fff;color:var(--sol);font-size:20px;font-weight:600}
+.m365-flecha:hover{border-color:var(--sol)}
+.m365-punto{width:11px;height:11px;border:0;background:#FFD0DE;transition:width .25s}
+.m365-punto[aria-current="true"]{width:26px;background:var(--sol)}
+.m365-dedicatoria{font-style:normal;font-weight:500;color:var(--crema)}
+.m365-firma{color:#FF8A3D;font-weight:600;letter-spacing:.14em}
+.m365-marca img{filter:none;opacity:1}
+.m365-marca a.sitio{color:var(--crema-60)}
+.m365-reproductor{background:rgba(255,255,255,.95);border-top:2px solid #FFE1EC}
+.m365-play{background:var(--sol);color:#fff}
+.m365-pista-nombre{font-weight:500}
+@media (prefers-reduced-motion:reduce){.m365-lanzar .m365-gorro{animation:none}}
 `;
 
 export default function AlbumRecuerdo({ codigo }) {
@@ -166,6 +231,8 @@ export default function AlbumRecuerdo({ codigo }) {
   const petalosRef = useRef([]);
   const hwCarRef = useRef(null);
   const gradCapRef = useRef(null);
+  const arcoirisRef = useRef([]);
+  const estrellasGradRef = useRef([]);
   const esHWRef = useRef(false);
   const esGradRef = useRef(false);
   const botonRef = useRef(null);
@@ -184,7 +251,7 @@ export default function AlbumRecuerdo({ codigo }) {
   useEffect(() => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz@0,6..96;1,6..96&family=Karla:wght@300;400;600&display=swap';
+    link.href = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz@0,6..96;1,6..96&family=Karla:wght@300;400;600&family=Fredoka:wght@400;500;600;700&display=swap';
     document.head.appendChild(link);
     const antes = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -256,13 +323,30 @@ export default function AlbumRecuerdo({ codigo }) {
       hwCarRef.current.setAttribute('transform', `translate(${tx},0)`);
     }
 
-    // Animación sobre de graduación — flap se abre rotando hacia atrás
-    if (gradCapRef.current) {
-      // El flap pivotea en y=-80 (borde superior del cuerpo del sobre)
-      // Rota de 0° (cerrado) a -172° (completamente abierto)
-      const abreFlap = limitar(p * 1.18, 0, 1);
-      const angulo = abreFlap * -172;
-      gradCapRef.current.setAttribute('transform', `rotate(${angulo.toFixed(2)}, 0, -80)`);
+    // Graduación: el arcoíris se pinta banda por banda, salen estrellitas y
+    // el birrete salta mientras mantienes presionado.
+    if (esGradRef.current) {
+      arcoirisRef.current.forEach((nodo, i) => {
+        if (!nodo) return;
+        const t = limitar((p - i * 0.06) / 0.62, 0, 1);
+        const largo = Math.PI * radioArco(i);
+        nodo.style.strokeDashoffset = String(largo * (1 - t));
+        nodo.style.opacity = t > 0 ? '1' : '0';
+      });
+      const ahora = Date.now();
+      estrellasGradRef.current.forEach((nodo, i) => {
+        if (!nodo) return;
+        const [x, y, umbral] = ESTRELLAS_GRAD[i];
+        const t = limitar((p - umbral) / 0.12, 0, 1);
+        const esc = t * (1 + 0.18 * Math.sin(ahora / 170 + i * 1.7));
+        nodo.setAttribute('transform', `translate(${x},${y}) scale(${esc.toFixed(3)}) rotate(${(t * 72).toFixed(1)})`);
+      });
+      if (gradCapRef.current) {
+        const amp = presionandoRef.current ? 3 + p * 10 : 0;
+        const ty = amp ? -Math.abs(Math.sin(ahora / 110)) * amp : 0;
+        const giro = amp ? Math.sin(ahora / 160) * (2 + p * 6) : 0;
+        gradCapRef.current.setAttribute('transform', `translate(0,${ty.toFixed(1)}) rotate(${giro.toFixed(1)})`);
+      }
     }
 
     if (medidorRef.current) medidorRef.current.style.width = `${p * 100}%`;
@@ -275,10 +359,10 @@ export default function AlbumRecuerdo({ codigo }) {
           : p < 0.999 ? '¡A toda velocidad!'
           : '¡Listo!')
         : grad
-        ? (p < 0.05 ? 'Presiona y mantén para abrir el sobre'
-          : p < 0.45 ? '¡El sobre está abriendo…!'
-          : p < 0.999 ? '¡Ya casi, un poco más!'
-          : '¡Ábrelo!')
+        ? (p < 0.05 ? 'Mantén presionado para pintar el arcoíris 🌈'
+          : p < 0.5 ? '¡Sigue, sigue!'
+          : p < 0.999 ? '¡Ya casi, un poquito más!'
+          : '¡Felicidades! 🎉')
         : (p < 0.05 ? 'Mantén presionada la maceta'
           : p < 0.55 ? 'Sigue… está creciendo'
           : p < 0.999 ? 'Ya casi florece'
@@ -291,6 +375,10 @@ export default function AlbumRecuerdo({ codigo }) {
     if (abiertoRef.current) return;
     abiertoRef.current = true;
     pintar(1);
+    if (esGradRef.current) {
+      if (gradCapRef.current) gradCapRef.current.setAttribute('transform', '');
+      svgRef.current?.classList.add('m365-lanzar');
+    }
     lluvia();
     const audio = audioRef.current;
     if (audio && cancion) audio.play().then(() => setSonando(true)).catch(() => {});
@@ -358,11 +446,11 @@ export default function AlbumRecuerdo({ codigo }) {
       tono = Math.random() < 0.5 ? '220,30,30' : '255,215,0';
       forma = Math.random() < 0.5 ? 'chispa' : 'chispa2';
     } else if (grad) {
+      const caramelos = ['255,107,154', '255,169,77', '255,212,59', '105,219,124', '116,192,252', '177,151,252'];
       const r = Math.random();
-      if (r < 0.45) { tono = '201,162,39'; forma = 'confeti'; }
-      else if (r < 0.72) { tono = '100,160,220'; forma = 'confeti'; }
-      else if (r < 0.88) { tono = '255,255,255'; forma = 'estrella'; }
-      else { tono = '201,162,39'; forma = 'birrete'; }
+      tono = caramelos[Math.floor(Math.random() * caramelos.length)];
+      forma = r < 0.6 ? 'confeti' : r < 0.82 ? 'estrella' : 'circulo';
+      if (forma === 'estrella') tono = Math.random() < 0.6 ? '255,212,59' : '255,107,154';
     } else {
       tono = Math.random() < 0.35 ? '255,233,168' : '255,210,74';
       forma = 'petalo';
@@ -374,10 +462,10 @@ export default function AlbumRecuerdo({ codigo }) {
       vy: (rapido ? 0.9 : 0.16) + Math.random() * (rapido ? 1.4 : 0.42),
       vx: hw ? (-0.8 + Math.random() * 1.6) : (-0.22 + Math.random() * 0.44),
       giro: Math.random() * Math.PI * 2,
-      vgiro: hw ? (-0.06 + Math.random() * 0.12) : (-0.008 + Math.random() * 0.016),
+      vgiro: hw ? (-0.06 + Math.random() * 0.12) : grad ? (-0.04 + Math.random() * 0.08) : (-0.008 + Math.random() * 0.016),
       tono,
       forma,
-      alfa: hw ? (0.5 + Math.random() * 0.45) : (0.16 + Math.random() * 0.34),
+      alfa: hw ? (0.5 + Math.random() * 0.45) : grad ? (0.45 + Math.random() * 0.35) : (0.16 + Math.random() * 0.34),
     };
   };
 
@@ -412,17 +500,6 @@ export default function AlbumRecuerdo({ codigo }) {
       ctx.closePath();
     };
 
-    const dibujarBirrete = (ctx, r) => {
-      // Tabla cuadrada del birrete
-      ctx.beginPath();
-      ctx.rect(-r * 1.2, -r * 1.2, r * 2.4, r * 0.6);
-      ctx.fill();
-      // Base cilíndrica
-      ctx.beginPath();
-      ctx.rect(-r * 0.5, -r * 0.6, r, r * 0.7);
-      ctx.fill();
-    };
-
     const pintarElementos = () => {
       ctx.clearRect(0, 0, w, h);
       for (const p of petalosRef.current) {
@@ -445,9 +522,10 @@ export default function AlbumRecuerdo({ codigo }) {
         } else if (p.forma === 'estrella') {
           dibujarEstrella(ctx, p.r * 0.9);
           ctx.fill();
-        } else if (p.forma === 'birrete') {
-          ctx.globalAlpha = p.alfa;
-          dibujarBirrete(ctx, p.r * 0.7);
+        } else if (p.forma === 'circulo') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r * 0.6, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
@@ -523,13 +601,13 @@ export default function AlbumRecuerdo({ codigo }) {
   const ariaLabel = esHW
     ? 'Mantén presionado para arrancar el carro'
     : esGrad
-    ? 'Presiona y mantén para abrir el sobre de graduación'
+    ? 'Mantén presionado para pintar el arcoíris'
     : 'Mantén presionado para hacer crecer la flor';
-  const btnLabel = esHW ? '¡Arrancar!' : esGrad ? 'Abrir el sobre' : 'Abrir sin esperar';
+  const btnLabel = esHW ? '¡Arrancar!' : esGrad ? 'Abrir ya' : 'Abrir sin esperar';
   const instruccionInicial = esHW
     ? '¡Mantén presionado para arrancar!'
     : esGrad
-    ? 'Presiona y mantén para abrir el sobre'
+    ? 'Mantén presionado para pintar el arcoíris 🌈'
     : 'Mantén presionada la maceta';
 
   // --- pantallas ------------------------------------------------------------
@@ -630,111 +708,57 @@ export default function AlbumRecuerdo({ codigo }) {
                   </g>
                 </svg>
               ) : esGrad ? (
-                /* ====== SOBRE DE GRADUACIÓN ====== */
-                <svg ref={svgRef} viewBox="-160 -280 320 430" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="envCuerpo" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0E2040"/>
-                      <stop offset="100%" stopColor="#040B1A"/>
-                    </linearGradient>
-                    <linearGradient id="envFlap" x1="0" y1="1" x2="0" y2="0">
-                      <stop offset="0%" stopColor="#091830"/>
-                      <stop offset="100%" stopColor="#0D2548"/>
-                    </linearGradient>
-                    <linearGradient id="selGold" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#E8C96A"/>
-                      <stop offset="50%" stopColor="#C9A227"/>
-                      <stop offset="100%" stopColor="#A8841C"/>
-                    </linearGradient>
-                    <linearGradient id="selInner" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#B8911E"/>
-                      <stop offset="100%" stopColor="#8A6B14"/>
-                    </linearGradient>
-                  </defs>
+                /* ====== GRADUACIÓN INFANTIL: arcoíris, birrete y diploma ====== */
+                <svg ref={svgRef} viewBox="-178 -146 356 236" aria-hidden="true">
+                  {/* Arcoíris: la huella clarita y encima la banda que se pinta */}
+                  {ARCOIRIS.map((color, i) => (
+                    <path key={`h${color}`} d={arco(radioArco(i))} fill="none" stroke={color}
+                          strokeOpacity="0.2" strokeWidth="12" strokeLinecap="round" />
+                  ))}
+                  {ARCOIRIS.map((color, i) => {
+                    const largo = Math.PI * radioArco(i);
+                    return (
+                      <path key={color} ref={(n) => { arcoirisRef.current[i] = n; }}
+                            d={arco(radioArco(i))} fill="none" stroke={color} strokeWidth="12"
+                            strokeLinecap="round" strokeDasharray={largo} strokeDashoffset={largo}
+                            style={{ opacity: 0 }} />
+                    );
+                  })}
 
-                  {/* Estrellas decorativas de fondo */}
-                  <text x="-148" y="-120" fontSize="10" fill="#C9A227" opacity="0.5">✦</text>
-                  <text x="128" y="-150" fontSize="8" fill="#C9A227" opacity="0.4">✦</text>
-                  <text x="-115" y="-230" fontSize="7" fill="#1B8CA8" opacity="0.45">★</text>
-                  <text x="98" y="-210" fontSize="9" fill="#C9A227" opacity="0.4">★</text>
-                  <text x="-50" y="-268" fontSize="6" fill="#C9A227" opacity="0.3">✦</text>
-                  <text x="62" y="-255" fontSize="7" fill="#1B8CA8" opacity="0.35">✦</text>
-                  <text x="140" y="-80" fontSize="6" fill="#C9A227" opacity="0.3">★</text>
-                  <text x="-142" y="-60" fontSize="8" fill="#C9A227" opacity="0.35">✦</text>
+                  <Nube x={-138} y={30} s={0.95} />
+                  <Nube x={138} y={30} s={0.95} />
 
-                  {/* Sombra del sobre */}
-                  <ellipse cx="3" cy="162" rx="108" ry="9" fill="rgba(0,0,0,0.55)"/>
+                  {/* Estrellitas que aparecen mientras avanzas */}
+                  {ESTRELLAS_GRAD.map(([x, y, , color], i) => (
+                    <path key={`e${i}`} ref={(n) => { estrellasGradRef.current[i] = n; }}
+                          d={ESTRELLA} fill={color} stroke="#fff" strokeWidth="2" strokeLinejoin="round"
+                          transform={`translate(${x},${y}) scale(0)`} />
+                  ))}
 
-                  {/* ===== CUERPO DEL SOBRE ===== */}
-                  <rect x="-130" y="-80" width="260" height="238" rx="10" fill="url(#envCuerpo)"/>
-
-                  {/* Pliegues internos decorativos */}
-                  <path d="M-130,-80 L0,38 L130,-80" fill="none" stroke="#C9A227" strokeWidth="1" opacity="0.2"/>
-                  <path d="M-130,158 L0,38 L130,158" fill="none" stroke="#C9A227" strokeWidth="1" opacity="0.2"/>
-                  <path d="M-130,-80 L-130,158 L0,38 Z" fill="rgba(4,11,26,0.3)"/>
-                  <path d="M130,-80 L130,158 L0,38 Z" fill="rgba(4,11,26,0.3)"/>
-
-                  {/* Borde dorado exterior */}
-                  <rect x="-130" y="-80" width="260" height="238" rx="10" fill="none" stroke="#C9A227" strokeWidth="2.2"/>
-                  {/* Borde interior sutil */}
-                  <rect x="-124" y="-74" width="248" height="226" rx="7" fill="none" stroke="#C9A227" strokeWidth="0.7" opacity="0.3"/>
-
-                  {/* Sello de graduación central */}
-                  <circle cx="0" cy="54" r="36" fill="rgba(201,162,39,0.06)" stroke="#C9A227" strokeWidth="1.4" strokeDasharray="4,3.2" opacity="0.65"/>
-                  <circle cx="0" cy="54" r="28" fill="rgba(201,162,39,0.09)"/>
-
-                  {/* Birrete mini dentro del sello */}
-                  <g transform="translate(0, 52)">
-                    <rect x="-16" y="-7" width="32" height="5.5" rx="1.5" fill="#C9A227"/>
-                    <rect x="-6.5" y="-1.5" width="13" height="10" rx="2" fill="#C9A227" opacity="0.75"/>
-                    <circle cx="0" cy="-8" r="3.8" fill="#E8C96A"/>
-                    <circle cx="0" cy="-8" r="2.2" fill="#C9A227"/>
-                    <line x1="0" y1="-8" x2="15" y2="-15" stroke="#C9A227" strokeWidth="1.6" strokeLinecap="round"/>
-                    <circle cx="15" cy="-16" r="3.2" fill="#C9A227"/>
-                    <circle cx="15" cy="-16" r="1.8" fill="#E8C96A"/>
-                    {[12,15,18].map((x,i) => (
-                      <line key={i} x1="15" y1="-13" x2={x} y2="-4" stroke={i%2===0?'#E8C96A':'#C9A227'} strokeWidth="1.1" strokeLinecap="round"/>
-                    ))}
+                  {/* Diploma enrollado con lazo */}
+                  <g transform="translate(0,58)">
+                    <ellipse cx="0" cy="18" rx="62" ry="5" fill="rgba(255,107,154,.16)" />
+                    <rect x="-52" y="-10" width="104" height="20" rx="10" fill="#FFF6DD" stroke="#F2BE5C" strokeWidth="2.5" />
+                    <ellipse cx="-52" cy="0" rx="6" ry="10" fill="#FCE3A6" stroke="#F2BE5C" strokeWidth="2.5" />
+                    <ellipse cx="52" cy="0" rx="6" ry="10" fill="#FCE3A6" stroke="#F2BE5C" strokeWidth="2.5" />
+                    <rect x="-6" y="-11" width="12" height="22" fill="#FF6B9A" />
+                    <path d="M0,0 C-10,-16 -24,-10 -18,-1 C-14,5 -6,3 0,0 Z" fill="#FF6B9A" stroke="#E8457A" strokeWidth="1.5" />
+                    <path d="M0,0 C10,-16 24,-10 18,-1 C14,5 6,3 0,0 Z" fill="#FF6B9A" stroke="#E8457A" strokeWidth="1.5" />
+                    <path d="M-2,2 L-9,20 M2,2 L9,20" stroke="#FF6B9A" strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="0" cy="0" r="4" fill="#E8457A" />
                   </g>
 
-                  {/* "Para [nombre]" en el sobre */}
-                  <text x="0" y="103" fontSize="11" fill="#C9A227" textAnchor="middle"
-                        fontFamily="Georgia,'Times New Roman',serif" fontStyle="italic" opacity="0.8">
-                    {`Para ${momento.nombre || 'ti'}`}
-                  </text>
-                  <line x1="-45" y1="110" x2="45" y2="110" stroke="#C9A227" strokeWidth="0.8" opacity="0.35"/>
-                  <text x="0" y="132" fontSize="7" fill="#EEF3FF" textAnchor="middle"
-                        fontFamily="Arial,sans-serif" letterSpacing="2.5" opacity="0.25">
-                    MOMENTOS 365
-                  </text>
-
-                  {/* ===== FLAP DEL SOBRE — pivota en (0, -80) ===== */}
+                  {/* Birrete (salta al presionar y sale volando al final) */}
                   <g ref={gradCapRef}>
-                    {/* Forma del flap */}
-                    <path d="M-130,-80 L0,-240 L130,-80 Z" fill="url(#envFlap)"/>
-                    {/* Borde dorado del flap */}
-                    <path d="M-130,-80 L0,-240 L130,-80" fill="none" stroke="#C9A227" strokeWidth="2.2" strokeLinejoin="round"/>
-                    {/* Borde interior sutil */}
-                    <path d="M-122,-80 L0,-228 L122,-80" fill="none" stroke="#C9A227" strokeWidth="0.7" opacity="0.3" strokeLinejoin="round"/>
-
-                    {/* Sello de cera */}
-                    <circle cx="1" cy="-149" r="23" fill="rgba(0,0,0,0.35)"/>
-                    <circle cx="0" cy="-150" r="23" fill="url(#selGold)"/>
-                    <circle cx="0" cy="-150" r="18.5" fill="url(#selInner)"/>
-                    <circle cx="0" cy="-150" r="14" fill="#C9A227" opacity="0.35"/>
-                    <text x="0" y="-144" fontSize="16" fill="#040B1A" textAnchor="middle"
-                          fontFamily="Georgia,'Times New Roman',serif" fontWeight="bold" fontStyle="italic">M</text>
-                    {/* Rayos decorativos del sello */}
-                    {Array.from({length:8},(_,i)=>{
-                      const a=(i*Math.PI*2/8)-Math.PI/2;
-                      const r1=24, r2=28;
-                      return <line key={i}
-                        x1={(Math.cos(a)*r1).toFixed(1)} y1={(-150+Math.sin(a)*r1).toFixed(1)}
-                        x2={(Math.cos(a)*r2).toFixed(1)} y2={(-150+Math.sin(a)*r2).toFixed(1)}
-                        stroke="#C9A227" strokeWidth="1.5" opacity="0.6"/>;
-                    })}
-                    {/* Reflejo sutil en el flap */}
-                    <path d="M-38,-195 Q0,-240 38,-195" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="28"/>
+                    <g className="m365-gorro">
+                      <path d="M-30,4 L30,4 L30,22 C30,32 -30,32 -30,22 Z" fill="#E8457A" />
+                      <path d="M-58,-4 L0,-28 L58,-4 L0,20 Z" fill="#FF6B9A" stroke="#E8457A" strokeWidth="2.5" strokeLinejoin="round" />
+                      <path d="M-46,-4 L0,-23 L8,-20 L-36,-2 Z" fill="#fff" opacity="0.28" />
+                      <path d={ESTRELLA} fill="#FFD43B" transform="translate(-22,-3) scale(0.45)" />
+                      <path d="M0,-4 Q26,-8 42,4 L42,22" fill="none" stroke="#FFC93C" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M36,20 L48,20 L51,36 L33,36 Z" fill="#FFC93C" />
+                      <circle cx="0" cy="-4" r="5" fill="#FFC93C" stroke="#F2A900" strokeWidth="1.5" />
+                    </g>
                   </g>
                 </svg>
               ) : (
@@ -776,7 +800,11 @@ export default function AlbumRecuerdo({ codigo }) {
           <div className="m365-album">
             <div>
               <p className="m365-eyebrow" style={{ textAlign: 'center' }}>{temaLabel}</p>
-              <h1 className="m365-titulo">Para <em>{momento.nombre || 'ti'}</em></h1>
+              <h1 className="m365-titulo">
+                {esGrad
+                  ? (momento.nombre ? <>¡Felicidades, <em>{momento.nombre}</em>!</> : <><em>¡Felicidades!</em></>)
+                  : <>Para <em>{momento.nombre || 'ti'}</em></>}
+              </h1>
             </div>
 
             <div className="m365-visor">
