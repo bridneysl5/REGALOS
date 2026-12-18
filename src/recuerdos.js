@@ -7,7 +7,8 @@
 // Todo vive en Firebase (la misma base que ya usas para los productos):
 //
 //   momentos/{CODIGO}            -> nombre, dedicatoria, canción, estado
-//   momentos/{CODIGO}/fotos/1..3 -> cada foto comprimida, guardada como texto
+//   momentos/{CODIGO}/fotos/1..N -> cada foto comprimida, guardada como texto
+//                                   (3 por álbum; 5 en la temática Graduación)
 //
 // Las fotos se comprimen en el navegador antes de subirlas (máx. ~180 KB cada
 // una), así un momento completo pesa menos de medio mega y con el plan gratuito
@@ -33,6 +34,10 @@ import { db } from './firebase';
 export const MOMENTOS = 'momentos';
 export const SITIO = 'https://momentos365.com';
 export const MAX_FOTOS = 3;
+
+/** Temáticas que admiten más fotos que las 3 de siempre. */
+export const MAX_FOTOS_POR_TEMA = { graduacion: 5 };
+export const maxFotosDe = (tema) => MAX_FOTOS_POR_TEMA[tema] || MAX_FOTOS;
 
 /** Sin letras ni números que se confundan al dictarlos (0/O, 1/I, 5/S). */
 const ALFABETO = 'ACDEFGHJKLMNPQRTUVWXY2346789';
@@ -97,14 +102,17 @@ export const comprimirFoto = async (file, { ladoMaximo = 1400, topeKB = 180 } = 
   return texto;
 };
 
-export const guardarFotos = async (codigo, archivos, alAvanzar) => {
+export const guardarFotos = async (codigo, archivos, alAvanzar, tope = MAX_FOTOS) => {
   const id = normalizarCodigo(codigo);
-  const lista = Array.from(archivos).slice(0, MAX_FOTOS);
+  const lista = Array.from(archivos).slice(0, tope);
   for (let i = 0; i < lista.length; i++) {
     const data = await comprimirFoto(lista[i]);
     await setDoc(doc(db, MOMENTOS, id, 'fotos', String(i + 1)), { orden: i + 1, data });
     if (alAvanzar) alAvanzar(i + 1, lista.length);
   }
+  // Si antes tenía más fotos (p. ej. 5 y ahora 3), se borran las que sobran.
+  const antes = await getDocs(collection(db, MOMENTOS, id, 'fotos'));
+  await Promise.all(antes.docs.filter((d) => Number(d.id) > lista.length).map((d) => deleteDoc(d.ref)));
   await updateDoc(doc(db, MOMENTOS, id), { fotos: lista.length });
   return lista.length;
 };

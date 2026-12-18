@@ -11,17 +11,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { MUSICA } from '../musica';
 import {
-  MAX_FOTOS,
   asignarMomento,
   crearLote,
   crearMomento,
   eliminarMomento,
   guardarFotos,
   liberarMomento,
+  maxFotosDe,
   obtenerMomento,
   suscribirMomentos,
   urlDelMomento,
 } from '../recuerdos';
+
+const CANCION_GRADUACION = 'graduacion-infantil';
 
 const VACIO = { pedido: '', nombre: '', deParte: '', dedicatoria: '', cancion: '', tema: '' };
 
@@ -45,6 +47,7 @@ export default function AdminRecuerdos() {
   const [qrs, setQrs] = useState({});               // { codigo: dataURL }
   const [cantidadLote, setCantidadLote] = useState(10);
   const archivoRef = useRef(null);
+  const MAX_FOTOS = maxFotosDe(form.tema);          // 3, o 5 en Graduación
 
   useEffect(() => suscribirMomentos(
     (lista) => { setMomentos(lista); setCargado(true); },
@@ -129,14 +132,18 @@ export default function AdminRecuerdos() {
   const guardar = async () => {
     if (!editando) return;
     if (!form.nombre.trim()) { setError('Falta el nombre de quien recibe el álbum.'); return; }
-    if (!previas.length && !fotos.length) { setError(`Faltan las ${MAX_FOTOS} fotos.`); return; }
+    if (!previas.length && !fotos.length) { setError(`Faltan las fotos (hasta ${MAX_FOTOS}).`); return; }
+    if (!fotos.length && previas.length > MAX_FOTOS) {
+      setError(`Esta temática admite hasta ${MAX_FOTOS} fotos y el álbum tiene ${previas.length}. Vuelve a elegirlas.`);
+      return;
+    }
     setError(null);
     try {
       setOcupado('Guardando el pedido…');
       await asignarMomento(editando, form);
       if (fotos.length) {
         await guardarFotos(editando, fotos, (hechas, total) =>
-          setOcupado(`Subiendo fotos… ${hechas} de ${total}`));
+          setOcupado(`Subiendo fotos… ${hechas} de ${total}`), MAX_FOTOS);
       }
       setOcupado('');
       cerrarEditor();
@@ -231,7 +238,7 @@ export default function AdminRecuerdos() {
                 </span>
                 {(m.tema && m.tema !== 'flores') && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-                    {m.tema === 'hotwheels' ? '🚗 Hot Wheels' : m.tema}
+                    {m.tema === 'hotwheels' ? '🚗 Hot Wheels' : m.tema === 'graduacion' ? '🎓 Graduación' : m.tema}
                   </span>
                 )}
               </div>
@@ -314,12 +321,20 @@ export default function AdminRecuerdos() {
               </label>
               <label className="text-sm">
                 <span className="block text-xs font-bold text-gray-500 mb-1">Temática de la tarjeta</span>
-                <select value={form.tema} onChange={(e) => setForm({ ...form, tema: e.target.value })}
+                <select value={form.tema} onChange={(e) => {
+                          const tema = e.target.value;
+                          const tope = maxFotosDe(tema);
+                          // Graduación trae su canción puesta (se puede cambiar arriba).
+                          const cancion = tema === 'graduacion' && MUSICA.some((c) => c.id === CANCION_GRADUACION)
+                            ? CANCION_GRADUACION : form.cancion;
+                          setForm({ ...form, tema, cancion });
+                          if (fotos.length > tope) { setFotos(fotos.slice(0, tope)); setPrevias(previas.slice(0, tope)); }
+                        }}
                         className="w-full px-3 py-2 border border-gray-200 rounded-xl text-gray-900 bg-white">
                   <option value="" disabled>— Seleccionar —</option>
                   <option value="flores">🌻 Flores Amarillas</option>
                   <option value="hotwheels">🚗 Hot Wheels</option>
-                  <option value="graduacion">🎓 Graduación</option>
+                  <option value="graduacion">🎓 Graduación (hasta 5 fotos)</option>
                 </select>
               </label>
               <label className="text-sm sm:col-span-2">
@@ -333,9 +348,9 @@ export default function AdminRecuerdos() {
 
             <div className="mt-5">
               <p className="text-xs font-bold text-gray-500 mb-2">
-                LAS {MAX_FOTOS} FOTOS {previas.length ? `· ${previas.length} cargadas` : ''}
+                {MAX_FOTOS > 3 ? `HASTA ${MAX_FOTOS} FOTOS` : `LAS ${MAX_FOTOS} FOTOS`} {previas.length ? `· ${previas.length} cargadas` : ''}
               </p>
-              <div className="grid grid-cols-3 gap-3">
+              <div className={`grid gap-3 ${MAX_FOTOS > 3 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3'}`}>
                 {Array.from({ length: MAX_FOTOS }).map((_, i) => (
                   <div key={i} className="aspect-[4/5] rounded-xl border border-dashed border-gray-300 overflow-hidden bg-gray-50 grid place-items-center">
                     {previas[i]
@@ -347,7 +362,7 @@ export default function AdminRecuerdos() {
               <input ref={archivoRef} type="file" accept="image/*" multiple hidden onChange={elegirFotos} />
               <button onClick={() => archivoRef.current?.click()}
                       className="mt-3 px-4 py-2 rounded-xl border border-gray-200 font-bold text-sm">
-                {previas.length ? 'Cambiar fotos' : `Elegir las ${MAX_FOTOS} fotos`}
+                {previas.length ? 'Cambiar fotos' : MAX_FOTOS > 3 ? `Elegir hasta ${MAX_FOTOS} fotos` : `Elegir las ${MAX_FOTOS} fotos`}
               </button>
               <p className="text-xs text-gray-400 mt-2">
                 Se achican solas antes de subirlas, así el álbum abre rápido en el celular del cliente.
