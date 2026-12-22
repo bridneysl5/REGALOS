@@ -53,9 +53,27 @@ const estrellaPath = (r) => Array.from({ length: 10 }, (_, i) => {
 }).join(' ') + ' Z';
 const ESTRELLA = estrellaPath(11);
 
-const Nube = ({ x, y, s = 1 }) => (
+// Colores de la graduación. Mismo diseño; solo cambia la paleta.
+const PALETA_NINA = {
+  arco: ARCOIRIS, gorro: '#FF6B9A', gorroOscuro: '#E8457A', lazo: '#FF6B9A', lazoOscuro: '#E8457A',
+  sombra: 'rgba(255,107,154,.16)', estrellas: ESTRELLAS_GRAD.map((e) => e[3]),
+  confeti: ['255,107,154', '255,169,77', '255,212,59', '105,219,124', '116,192,252', '177,151,252'],
+  confetiEstrella: ['255,212,59', '255,107,154'],
+};
+const PALETA_NINO = {
+  arco: ['#FF6B6B', '#FFA94D', '#FFD43B', '#69DB7C', '#4DC3FF', '#38D9A9'],
+  gorro: '#3AA6FF', gorroOscuro: '#1C86E0', lazo: '#FF7A45', lazoOscuro: '#E85D2A',
+  sombra: 'rgba(58,166,255,.16)', estrellas: ['#FFD43B', '#3AA6FF', '#69DB7C', '#FFA94D', '#FF6B6B'],
+  confeti: ['58,166,255', '255,169,77', '255,212,59', '105,219,124', '77,195,255', '255,107,107'],
+  confetiEstrella: ['255,212,59', '58,166,255'],
+};
+// Álbumes de graduación que van con colores de niño (además de los que
+// tengan colores: 'nino' guardado en Firebase).
+const GRAD_NINO = new Set(['KPMJ']);
+
+const Nube = ({ x, y, s = 1, sombra = 'rgba(255,107,154,.16)' }) => (
   <g transform={`translate(${x},${y}) scale(${s})`}>
-    <ellipse cx="0" cy="17" rx="38" ry="5" fill="rgba(255,107,154,.16)" />
+    <ellipse cx="0" cy="17" rx="38" ry="5" fill={sombra} />
     <circle cx="-19" cy="3" r="15" fill="#fff" />
     <circle cx="1" cy="-7" r="19" fill="#fff" />
     <circle cx="21" cy="3" r="14" fill="#fff" />
@@ -206,6 +224,25 @@ const ESTILOS_GRAD = `
 @media (prefers-reduced-motion:reduce){.m365-lanzar .m365-gorro{animation:none}}
 `;
 
+const ESTILOS_GRAD_NINO = `
+.m365-momento{
+  --noche:#F3FAFF; --sol:#1C9BEF; --crema:#2F3A4F; --crema-60:rgba(47,58,79,.66);
+  --crema-30:rgba(47,58,79,.2);
+  background:
+    radial-gradient(90% 55% at 50% -8%, #D9F0FF 0%, rgba(217,240,255,0) 70%),
+    radial-gradient(70% 45% at 0% 100%, #FFF1C2 0%, rgba(255,241,194,0) 72%),
+    radial-gradient(70% 45% at 100% 92%, #D8F7E6 0%, rgba(216,247,230,0) 72%),
+    var(--noche);
+}
+.m365-medidor{border-color:#CBE8FF}
+.m365-medidor i{background:linear-gradient(90deg,#FF6B6B,#FFA94D,#FFD43B,#69DB7C,#4DC3FF,#38D9A9)}
+.m365-visor{box-shadow:0 0 0 6px #D9F0FF,0 22px 44px -22px rgba(28,155,239,.5)}
+.m365-lienzo{background:#EEF8FF}
+.m365-flecha{border-color:#CBE8FF}
+.m365-punto{background:#CBE8FF}
+.m365-reproductor{border-top-color:#D9F0FF}
+`;
+
 export default function AlbumRecuerdo({ codigo }) {
   const [estado, setEstado] = useState('cargando'); // cargando | nohay | libre | listo
   const [momento, setMomento] = useState(null);
@@ -235,6 +272,7 @@ export default function AlbumRecuerdo({ codigo }) {
   const estrellasGradRef = useRef([]);
   const esHWRef = useRef(false);
   const esGradRef = useRef(false);
+  const paletaRef = useRef(PALETA_NINA);
   const botonRef = useRef(null);
 
   const quieto = typeof window !== 'undefined'
@@ -245,6 +283,9 @@ export default function AlbumRecuerdo({ codigo }) {
   const esGrad = momento?.tema === 'graduacion';
   esHWRef.current = esHW;
   esGradRef.current = esGrad;
+  const esGradNino = esGrad && (momento?.colores === 'nino' || GRAD_NINO.has(String(momento?.id || codigo || '').toUpperCase()));
+  const pal = esGradNino ? PALETA_NINO : PALETA_NINA;
+  paletaRef.current = pal;
   const fotos = momento?.fotos || [];
 
   // --- tipografías y datos --------------------------------------------------
@@ -446,11 +487,11 @@ export default function AlbumRecuerdo({ codigo }) {
       tono = Math.random() < 0.5 ? '220,30,30' : '255,215,0';
       forma = Math.random() < 0.5 ? 'chispa' : 'chispa2';
     } else if (grad) {
-      const caramelos = ['255,107,154', '255,169,77', '255,212,59', '105,219,124', '116,192,252', '177,151,252'];
+      const caramelos = paletaRef.current.confeti;
       const r = Math.random();
       tono = caramelos[Math.floor(Math.random() * caramelos.length)];
       forma = r < 0.6 ? 'confeti' : r < 0.82 ? 'estrella' : 'circulo';
-      if (forma === 'estrella') tono = Math.random() < 0.6 ? '255,212,59' : '255,107,154';
+      if (forma === 'estrella') tono = paletaRef.current.confetiEstrella[Math.random() < 0.6 ? 0 : 1];
     } else {
       tono = Math.random() < 0.35 ? '255,233,168' : '255,210,74';
       forma = 'petalo';
@@ -652,6 +693,7 @@ export default function AlbumRecuerdo({ codigo }) {
       <style>{ESTILOS}</style>
       {esHW && <style>{ESTILOS_HW}</style>}
       {esGrad && <style>{ESTILOS_GRAD}</style>}
+      {esGradNino && <style>{ESTILOS_GRAD_NINO}</style>}
       <canvas className="m365-lienzo-petalos" ref={lienzoRef} aria-hidden="true" />
 
       <div className="m365-marco">
@@ -711,11 +753,11 @@ export default function AlbumRecuerdo({ codigo }) {
                 /* ====== GRADUACIÓN INFANTIL: arcoíris, birrete y diploma ====== */
                 <svg ref={svgRef} viewBox="-178 -146 356 236" aria-hidden="true">
                   {/* Arcoíris: la huella clarita y encima la banda que se pinta */}
-                  {ARCOIRIS.map((color, i) => (
+                  {pal.arco.map((color, i) => (
                     <path key={`h${color}`} d={arco(radioArco(i))} fill="none" stroke={color}
                           strokeOpacity="0.2" strokeWidth="12" strokeLinecap="round" />
                   ))}
-                  {ARCOIRIS.map((color, i) => {
+                  {pal.arco.map((color, i) => {
                     const largo = Math.PI * radioArco(i);
                     return (
                       <path key={color} ref={(n) => { arcoirisRef.current[i] = n; }}
@@ -725,34 +767,34 @@ export default function AlbumRecuerdo({ codigo }) {
                     );
                   })}
 
-                  <Nube x={-138} y={30} s={0.95} />
-                  <Nube x={138} y={30} s={0.95} />
+                  <Nube x={-138} y={30} s={0.95} sombra={pal.sombra} />
+                  <Nube x={138} y={30} s={0.95} sombra={pal.sombra} />
 
                   {/* Estrellitas que aparecen mientras avanzas */}
-                  {ESTRELLAS_GRAD.map(([x, y, , color], i) => (
+                  {ESTRELLAS_GRAD.map(([x, y], i) => (
                     <path key={`e${i}`} ref={(n) => { estrellasGradRef.current[i] = n; }}
-                          d={ESTRELLA} fill={color} stroke="#fff" strokeWidth="2" strokeLinejoin="round"
+                          d={ESTRELLA} fill={pal.estrellas[i]} stroke="#fff" strokeWidth="2" strokeLinejoin="round"
                           transform={`translate(${x},${y}) scale(0)`} />
                   ))}
 
                   {/* Diploma enrollado con lazo */}
                   <g transform="translate(0,58)">
-                    <ellipse cx="0" cy="18" rx="62" ry="5" fill="rgba(255,107,154,.16)" />
+                    <ellipse cx="0" cy="18" rx="62" ry="5" fill={pal.sombra} />
                     <rect x="-52" y="-10" width="104" height="20" rx="10" fill="#FFF6DD" stroke="#F2BE5C" strokeWidth="2.5" />
                     <ellipse cx="-52" cy="0" rx="6" ry="10" fill="#FCE3A6" stroke="#F2BE5C" strokeWidth="2.5" />
                     <ellipse cx="52" cy="0" rx="6" ry="10" fill="#FCE3A6" stroke="#F2BE5C" strokeWidth="2.5" />
-                    <rect x="-6" y="-11" width="12" height="22" fill="#FF6B9A" />
-                    <path d="M0,0 C-10,-16 -24,-10 -18,-1 C-14,5 -6,3 0,0 Z" fill="#FF6B9A" stroke="#E8457A" strokeWidth="1.5" />
-                    <path d="M0,0 C10,-16 24,-10 18,-1 C14,5 6,3 0,0 Z" fill="#FF6B9A" stroke="#E8457A" strokeWidth="1.5" />
-                    <path d="M-2,2 L-9,20 M2,2 L9,20" stroke="#FF6B9A" strokeWidth="4" strokeLinecap="round" />
-                    <circle cx="0" cy="0" r="4" fill="#E8457A" />
+                    <rect x="-6" y="-11" width="12" height="22" fill={pal.lazo} />
+                    <path d="M0,0 C-10,-16 -24,-10 -18,-1 C-14,5 -6,3 0,0 Z" fill={pal.lazo} stroke={pal.lazoOscuro} strokeWidth="1.5" />
+                    <path d="M0,0 C10,-16 24,-10 18,-1 C14,5 6,3 0,0 Z" fill={pal.lazo} stroke={pal.lazoOscuro} strokeWidth="1.5" />
+                    <path d="M-2,2 L-9,20 M2,2 L9,20" stroke={pal.lazo} strokeWidth="4" strokeLinecap="round" />
+                    <circle cx="0" cy="0" r="4" fill={pal.lazoOscuro} />
                   </g>
 
                   {/* Birrete (salta al presionar y sale volando al final) */}
                   <g ref={gradCapRef}>
                     <g className="m365-gorro">
-                      <path d="M-30,4 L30,4 L30,22 C30,32 -30,32 -30,22 Z" fill="#E8457A" />
-                      <path d="M-58,-4 L0,-28 L58,-4 L0,20 Z" fill="#FF6B9A" stroke="#E8457A" strokeWidth="2.5" strokeLinejoin="round" />
+                      <path d="M-30,4 L30,4 L30,22 C30,32 -30,32 -30,22 Z" fill={pal.gorroOscuro} />
+                      <path d="M-58,-4 L0,-28 L58,-4 L0,20 Z" fill={pal.gorro} stroke={pal.gorroOscuro} strokeWidth="2.5" strokeLinejoin="round" />
                       <path d="M-46,-4 L0,-23 L8,-20 L-36,-2 Z" fill="#fff" opacity="0.28" />
                       <path d={ESTRELLA} fill="#FFD43B" transform="translate(-22,-3) scale(0.45)" />
                       <path d="M0,-4 Q26,-8 42,4 L42,22" fill="none" stroke="#FFC93C" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
