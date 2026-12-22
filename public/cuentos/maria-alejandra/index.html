@@ -20,7 +20,7 @@
 
 *{box-sizing:border-box}
 html{background:#64183c}
-html,body{height:100%}
+html{height:100%}
 body{
   margin:0; min-height:100vh; overflow-x:hidden;
   background:radial-gradient(ellipse at 50% 0%,#8e2c55 0%,#64183c 55%,#3d0d25 100%);
@@ -115,6 +115,9 @@ body{
 .qr-link{font-size:.7rem; color:var(--green-2); word-break:break-all; text-decoration:underline}
 .credit{font-size:.64rem; color:var(--muted); margin:.3em 0 0 !important; line-height:1.35; font-style:normal}
 
+.creditos{position:relative; z-index:1; margin-top:8px; font-size:.7rem; color:#f3e7e9; opacity:.6; text-align:center}
+.creditos summary{cursor:pointer; list-style:none}
+
 .page.fin{align-items:center; justify-content:center; text-align:center}
 .page.fin .big{font-family:var(--display); font-size:3.6rem; color:var(--red); margin:0}
 .page.fin .small{font-style:italic; font-size:1rem; color:var(--muted); margin:.6em 0 0}
@@ -157,7 +160,6 @@ body{
         <div class="qr-wrap"><svg class="qr-code" role="img" aria-label="Código QR que abre este cuento" viewBox="0 0 49 49" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h49v49H0z"/><path stroke="#1b1b2b" d="M4 4.5h7M12 4.5h1M14 4.5h2M18 4.5h1M20 4.5h1M25 4.5h2M28 4.5h2M32 4.5h1M34 4.5h3M38 4.5h7M4 5.5h1M10 5.5h1M12 5.5h1M14 5.5h2M18 5.5h1M20 5.5h1M24 5.5h4M29 5.5h4M34 5.5h1M36 5.5h1M38 5.5h1M44 5.5h1M4 6.5h1M6 6.5h3M10 6.5h1M12 6.5h1M15 6.5h3M21 6.5h3M27 6.5h3M31 6.5h1M36 6.5h1M38 6.5h1M40 6.5h3M44 6.5h1M4 7.5h1M6 7.5h3M10 7.5h1M13 7.5h4M18 7.5h2M25 7.5h2M30 7.5h3M34 7.5h2M38 7.5h1M40 7.5h3M44 7.5h1M4 8.5h1M6 8.5h3M10 8.5h1M15 8.5h1M17 8.5h4M22 8.5h1M26 8.5h1M28 8.5h1M32 8.5h2M35 8.5h1M38 8.5h1M40 8.5h3M44 8.5h1M4 9.5h1M10 9.5h1M12 9.5h1M17 9.5h1M20 9.5h1M24 9.5h2M27 9.5h1M30 9.5h2M36 9.5h1M38 9.5h1M44 9.5h1M4 10.5h7M12 10.5h1M14 10.5h1M16 10.5h1M18 10.5h1M20 10.5h1M22 10.5h1M24 10.5h1M26 10.5h1M28 10.5h1M30 10.5h1M32 10.5h1M34 10.5h1M36 10.5h1M38 10.5h7M12 11.5h1M16 11.5h3M20 11.5h2M23 11.5h3M29 11.5h2M32 11.5h1M36 11.5h1M6 12.5h3M10 12.5h1M12 12.5h2M15 12.5h1M17 12.5h2M20 12.5h1M22 12.5h1M25 12.5h4M32 12.5h2M35 12.5h1M37 12.5h3M42 12.5h3M7 13.5h3M11 13.5h1M14 13.5h1M17 13.5h1M19 13.5h3M25 13.5h1M29 13.5h2M32 13.5h5M38 13.5h3M42 13.5h1M44 13.5h1M5 14.5h2M8 14.5h1M10 14.5h1M13 14.5h1M15 14.5h1M17 14.5h1M20 14.5h2M23 14.5h5M29 14.5h3M33 14.5h1M36 14.5h2M39 14.5h2M4 15.5h2M8 15.5h2M12 15.5h2M17 15.5h1M19 15.5h1M25 15.5h1M27 15.5h2M30 15.5h1M32 15.5h1M35 15.5h3M40 15.5h2M43 15.5h1M5 16.5h1M7 16.5h1M9 16.5h2M13 16.5h2M18 16.5h2M23 16.5h2M32 16.5h2M35 16.5h1M37 16.5h1M41 16.5h2M6 17.5h2M9 17.5h1M12 17.5h2M16 17.5h1M21 17.5h1M23 17.5h1M26 17.5h3M30 17.5h2M34 17.5h1M36 17.5h2M40 17.5h1M44 17.5h1M4 18.5h3M8 18.5h3M12 18.5h2M15 18.5h1M17 18.5h1M20 18.5h2M23 18.5h1M29 18.5h1M31 18.5h2M34 18.5h2M37 18.5h1M39 18.5h4M4 19.5h1M6 19.5h4M11 19.5h3M15 19.5h2M18 19.5h1M20 19.5h2M23 19.5h3M27 19.5h1M31 19.5h1M35 19.5h2M38 19.5h3M44 19.5h1M6 20.5h6M13 20.5h4M20 20.5h1M22 20.5h3M27 20.5h2M31 20.5h1M33 20.5h1M35 20.5h1M37 20.5h1M39 20.5h1M41 20.5h2M44 20.5h1M5 21.5h1M9 21.5h1M13 21.5h1M17 21.5h2M22 21.5h1M24 21.5h2M27 21.5h1M32 21.5h4M38 21.5h3M44 21.5h1M4 22.5h1M7 22.5h6M14 22.5h1M16 22.5h7M26 22.5h1M28 22.5h1M31 22.5h1M33 22.5h1M36 22.5h1M38 22.5h1M40 22.5h3M6 23.5h2M9 23.5h1M11 23.5h2M14 23.5h1M16 23.5h1M21 23.5h1M24 23.5h2M29 23.5h2M33 23.5h2M37 23.5h2M40 23.5h1M44 23.5h1M5 24.5h1M7 24.5h2M10 24.5h1M12 24.5h3M17 24.5h2M21 24.5h2M24 24.5h1M26 24.5h2M40 24.5h1M42 24.5h1M44 24.5h1M6 25.5h3M13 25.5h4M19 25.5h1M21 25.5h1M23 25.5h1M25 25.5h1M27 25.5h2M32 25.5h7M40 25.5h1M43 25.5h2M4 26.5h3M9 26.5h3M13 26.5h2M16 26.5h2M19 26.5h1M24 26.5h1M26 26.5h1M31 26.5h3M36 26.5h2M39 26.5h1M42 26.5h1M4 27.5h2M7 27.5h1M9 27.5h1M12 27.5h4M22 27.5h6M30 27.5h3M35 27.5h5M41 27.5h1M43 27.5h1M4 28.5h8M13 28.5h1M20 28.5h1M23 28.5h3M27 28.5h5M33 28.5h1M35 28.5h1M42 28.5h2M4 29.5h4M14 29.5h2M17 29.5h2M20 29.5h2M27 29.5h1M32 29.5h1M34 29.5h2M37 29.5h5M43 29.5h2M5 30.5h4M10 30.5h5M16 30.5h3M20 30.5h1M23 30.5h1M26 30.5h1M28 30.5h7M36 30.5h1M38 30.5h3M5 31.5h1M8 31.5h2M11 31.5h2M15 31.5h1M17 31.5h1M20 31.5h1M26 31.5h3M30 31.5h3M35 31.5h5M41 31.5h1M43 31.5h2M4 32.5h1M6 32.5h1M10 32.5h1M12 32.5h1M17 32.5h1M19 32.5h2M27 32.5h5M33 32.5h1M35 32.5h2M38 32.5h2M41 32.5h2M44 32.5h1M4 33.5h6M12 33.5h2M18 33.5h1M22 33.5h2M25 33.5h2M30 33.5h4M37 33.5h1M40 33.5h1M43 33.5h2M4 34.5h1M6 34.5h1M10 34.5h3M14 34.5h5M20 34.5h1M24 34.5h1M26 34.5h3M36 34.5h3M41 34.5h2M4 35.5h1M6 35.5h1M8 35.5h2M13 35.5h2M16 35.5h1M20 35.5h2M23 35.5h4M28 35.5h2M32 35.5h1M34 35.5h1M37 35.5h4M43 35.5h1M4 36.5h1M7 36.5h2M10 36.5h1M13 36.5h1M20 36.5h2M26 36.5h4M33 36.5h1M36 36.5h7M12 37.5h1M14 37.5h9M26 37.5h4M32 37.5h1M34 37.5h1M36 37.5h1M40 37.5h5M4 38.5h7M13 38.5h5M20 38.5h1M22 38.5h1M24 38.5h2M27 38.5h1M31 38.5h2M34 38.5h3M38 38.5h1M40 38.5h3M4 39.5h1M10 39.5h1M15 39.5h1M17 39.5h1M19 39.5h1M21 39.5h4M26 39.5h1M28 39.5h2M31 39.5h2M35 39.5h2M40 39.5h2M43 39.5h1M4 40.5h1M6 40.5h3M10 40.5h1M12 40.5h2M15 40.5h6M23 40.5h1M25 40.5h3M29 40.5h1M31 40.5h1M34 40.5h1M36 40.5h5M42 40.5h1M4 41.5h1M6 41.5h3M10 41.5h1M12 41.5h1M15 41.5h1M18 41.5h3M23 41.5h1M26 41.5h1M28 41.5h1M30 41.5h1M32 41.5h2M35 41.5h1M37 41.5h1M39 41.5h1M44 41.5h1M4 42.5h1M6 42.5h3M10 42.5h1M12 42.5h1M14 42.5h1M16 42.5h1M19 42.5h4M24 42.5h3M29 42.5h4M36 42.5h6M43 42.5h1M4 43.5h1M10 43.5h1M13 43.5h2M19 43.5h2M22 43.5h2M25 43.5h1M27 43.5h3M31 43.5h2M36 43.5h2M40 43.5h1M43 43.5h1M4 44.5h7M14 44.5h2M18 44.5h1M24 44.5h1M26 44.5h6M33 44.5h1M35 44.5h1M38 44.5h3M42 44.5h1"/></svg></div>
         <p class="qr-cap">Escanea el código con tu celular para abrir este cuento.</p>
       </div>
-      <p class="credit">Música: «Deck the Halls B», de Kevin MacLeod (incompetech.com). Licencia CC BY 4.0.</p>
   </div></section>
 
   <!-- Historia: 20 páginas -->
@@ -256,6 +258,8 @@ body{
   <button class="btn" id="music-btn" type="button" aria-pressed="false">♪ Música: activada</button>
 </div>
 <p class="hint">Toma la esquina de la página con el mouse o el dedo y pásala. También sirven las flechas del teclado.</p>
+
+<details class="creditos"><summary>Créditos</summary>Música: «Deck the Halls B», de Kevin MacLeod (incompetech.com). Licencia CC BY 4.0.</details>
 
 <audio id="music-audio" src="/cuentos/musica-navidad.mp3" loop preload="auto"></audio>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
