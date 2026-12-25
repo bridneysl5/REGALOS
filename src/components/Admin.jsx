@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, Package, Warehouse, ShoppingBag, History,
-  Users, Camera, Sparkles, LogOut, Menu, X, ChevronRight, MessageCircle,
+  Users, Camera, Sparkles, LogOut, Menu, X, ChevronRight, MessageCircle, Gift,
 } from 'lucide-react';
 import { escucharSesion, iniciarSesion, cerrarSesion, enviarCambioDeClave, mensajeAuth } from '../adminAuth';
 import AdminDashboard from './admin/AdminDashboard';
@@ -13,6 +13,7 @@ import AdminUsuarios from './admin/AdminUsuarios';
 import AdminRecuerdos from './AdminRecuerdos';
 import AdminMomentosRA from './admin/AdminMomentosRA';
 import AdminPedidosWeb from './admin/AdminPedidosWeb';
+import AdminPersonalizados from './admin/AdminPersonalizados';
 
 // ─── Pantalla de login ─────────────────────────────────────────────────────
 // Cada persona entra con su correo y clave de Firebase Authentication.
@@ -135,6 +136,7 @@ const NAV = [
   { key: 'usuarios',   label: 'Usuarios',    icon: Users,           roles: ['owner','admin'] },
   { key: 'recuerdos',  label: 'Momentos QR', icon: Camera,          roles: ['owner','admin'] },
   { key: 'momentosra', label: 'Momentos RA', icon: Sparkles,        roles: ['owner','admin'] },
+  { key: 'personalizados', label: 'Personalizados', icon: Gift,     roles: ['owner','admin'] },
 ];
 
 // ─── Admin principal ───────────────────────────────────────────────────────
@@ -170,6 +172,7 @@ const Admin = () => {
     usuarios:   <AdminUsuarios sesion={usuario} />,
     recuerdos:  <AdminRecuerdos />,
     momentosra: <AdminMomentosRA />,
+    personalizados: <AdminPersonalizados />,
   };
 
   return (
